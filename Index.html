@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เกิด แก่ เจ็บ ตาย — The Cycle of Scent</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Prompt, Noto Sans Thai & Cormorant Garamond (Serif) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Sans+Thai:wght@300;400;500;600&family=Prompt:wght@300;400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0e0e0e',
+            charcoal: '#161616',
+            ivory: '#f3efe6',
+            mutedGold: '#c5a880',
+            dust: '#9a9387',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans Thai"', '"Prompt"', 'sans-serif'],
+            display: ['"Prompt"', '"Noto Sans Thai"', 'sans-serif'],
+            serif: ['"Cormorant Garamond"', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #0e0e0e;
+      color: #f3efe6;
+      overflow-x: hidden;
+    }
+
+    /* Subtle Ambient Glow & Grain Overlay */
+    .noise-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0.035;
+      background-image: radial-gradient(rgba(243, 239, 230, 0.8) 0.5px, transparent 0.5px);
+      background-size: 3px 3px;
+    }
+
+    .ambient-orb {
+      transition: background 1s ease, transform 1.2s ease;
+      filter: blur(110px);
+      pointer-events: none;
+    }
+
+    /* Smooth Tab Content Transition */
+    .fade-panel {
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .fade-panel.is-hidden {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    /* Custom Minimal Range Slider */
+    input[type='range'].scent-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 2px;
+      background: rgba(197, 168, 128, 0.25);
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type='range'].scent-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #c5a880;
+      border: 2px solid #0e0e0e;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(197, 168, 128, 0.5);
+      transition: transform 0.2s ease;
+    }
+    input[type='range'].scent-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+    input[type='range'].scent-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #c5a880;
+      border: 2px solid #0e0e0e;
+      cursor: pointer;
+    }
+
+    /* Selected Scent Note Card */
+    .note-option {
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .note-option.active {
+      border-color: #c5a880;
+      background-color: rgba(197, 168, 128, 0.12);
+      box-shadow: 0 0 24px rgba(197, 168, 128, 0.08);
+    }
+
+    /* Thin Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0e0e0e;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2b2620;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #c5a880;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-mutedGold/30 selection:text-ivory">
+  <!-- Texture overlay -->
+  <div class="noise-overlay"></div>
+
+  <!-- Navigation Bar -->
+  <header class="fixed top-0 inset-x-0 z-50 backdrop-blur-md bg-obsidian/75 border-b border-ivory/10">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+      <a href="#hero" class="flex items-center gap-3 group">
+        <span class="w-2 h-2 rounded-full bg-mutedGold group-hover:scale-125 transition-transform"></span>
+        <div class="flex flex-col leading-none">
+          <span class="font-serif italic text-base tracking-wider text-mutedGold">The Cycle of Scent</span>
+          <span class="text-[11px] text-ivory/70 tracking-widest font-display">เกิด · แก่ · เจ็บ · ตาย</span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-8 text-sm text-ivory/75">
+        <a href="#timeline" class="hover:text-mutedGold transition-colors">ไทม์ไลน์ 4 ช่วงชีวิต</a>
+        <a href="#scent-lab" class="hover:text-mutedGold transition-colors">Scent Lab</a>
+        <a href="#visit" class="hover:text-mutedGold transition-colors">สถานที่จัดแสดง</a>
+      </nav>
+
+      <button
+        type="button"
+        onclick="openModal('booking')"
+        class="px-4 py-2 rounded-full border border-mutedGold/50 text-xs sm:text-sm text-mutedGold hover:bg-mutedGold hover:text-obsidian transition-all duration-300"
+      >
+        จองรอบเข้าชม
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. HERO SECTION -->
+    <section
+      id="hero"
+      class="relative min-h-screen flex items-center justify-center px-5 sm:px-8 pt-24 pb-16 overflow-hidden"
+    >
+      <!-- Ambient Background Glow -->
+      <div
+        class="ambient-orb absolute -top-24 left-1/2 -translate-x-1/2 w-[520px] h-[520px] rounded-full opacity-25"
+        style="background: radial-gradient(circle, #c5a880 0%, rgba(14,14,14,0) 70%);"
+      ></div>
+      <div
+        class="ambient-orb absolute bottom-0 right-0 w-[380px] h-[380px] rounded-full opacity-15"
+        style="background: radial-gradient(circle, #8c6f4b 0%, rgba(14,14,14,0) 70%);"
+      ></div>
+
+      <div class="relative z-10 max-w-3xl mx-auto text-center">
+        <p class="font-serif italic text-lg sm:text-xl tracking-[0.22em] text-mutedGold mb-5">
+          Sensory Exhibition &amp; Scent Lab
+        </p>
+
+        <h1 class="font-display text-4xl sm:text-6xl md:text-7xl font-normal tracking-tight text-ivory leading-[1.18] mb-6">
+          เกิด แก่ เจ็บ ตาย
+        </h1>
+
+        <p class="text-sm sm:text-base md:text-lg text-ivory/75 leading-relaxed max-w-2xl mx-auto mb-8 font-light">
+          นิทรรศการประสาทสัมผัสทางกลิ่นที่จะพาคุณย้อนสำรวจช่วงชีวิตที่ผ่านเลยไป
+          ตั้งแต่กลิ่นผ้าสะอาดในเช้าแรกของการมีชีวิต จนถึงกลิ่นดินหลังฝนและความเงียบสงบในปัจจุบัน
+        </p>
+
+        <!-- Reflective Question Box -->
+        <div class="inline-block px-6 py-4 rounded-2xl bg-charcoal/80 border border-ivory/10 mb-10 backdrop-blur-sm">
+          <p class="text-xs uppercase tracking-[0.2em] text-dust mb-1.5 font-serif">A Quiet Question</p>
+          <p class="text-base sm:text-xl text-mutedGold font-display font-light">
+            “วันนี้เราใช้ชีวิตได้ดีแล้วหรือยัง”
+          </p>
+        </div>
+
+        <!-- CTA Buttons -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <a
+            href="#timeline"
+            class="w-full sm:w-auto px-8 py-3.5 rounded-full bg-mutedGold text-obsidian font-display font-medium text-sm tracking-wide hover:bg-ivory transition-all duration-300 shadow-lg shadow-mutedGold/15"
+          >
+            สำรวจไทม์ไลน์ 4 ช่วงชีวิต
+          </a>
+          <a
+            href="#scent-lab"
+            class="w-full sm:w-auto px-8 py-3.5 rounded-full border border-ivory/25 text-ivory font-display text-sm tracking-wide hover:border-mutedGold hover:text-mutedGold transition-all duration-300"
+          >
+            ทดลองปรุงกลิ่นที่ Scent Lab
+          </a>
+        </div>
+
+        <!-- Scroll Hint -->
+        <div class="mt-16 flex flex-col items-center gap-2 text-ivory/35">
+          <span class="text-[11px] font-serif tracking-[0.25em] uppercase">Scroll to breathe</span>
+          <span class="w-px h-10 bg-gradient-to-b from-mutedGold/60 to-transparent"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. INTERACTIVE LIFE-CYCLE TIMELINE -->
+    <section id="timeline" class="relative py-24 px-5 sm:px-8 border-t border-ivory/10 overflow-hidden">
+      <!-- Dynamic Accent Ambient Orb -->
+      <div
+        id="timeline-orb"
+        class="ambient-orb absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[640px] h-[640px] rounded-full opacity-20"
+        style="background: radial-gradient(circle, #e6cfa8 0%, rgba(14,14,14,0) 70%);"
+      ></div>
+
+      <div class="relative z-10 max-w-6xl mx-auto">
+        <!-- Section Header -->
+        <div class="text-center max-w-2xl mx-auto mb-14">
+          <p class="font-serif italic text-mutedGold text-lg tracking-[0.18em] mb-2">
+            Chapter I · Life-Cycle Timeline
+          </p>
+          <h2 class="font-display text-3xl sm:text-4xl font-normal text-ivory mb-4">
+            4 ช่วงชีวิตในรูปแบบของกลิ่น
+          </h2>
+          <p class="text-sm sm:text-base text-ivory/65 font-light">
+            เลือกแต่ละช่วงชีวิตด้านล่างเพื่อสัมผัสโทนสี แสง เสียง โน้ตกลิ่น และคำถามสะท้อนใจประจำห้องจัดแสดง
+          </p>
+        </div>
+
+        <!-- 4 Stage Tabs / Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-10" role="tablist" aria-label="ช่วงชีวิตทั้ง 4">
+          <button
+            type="button"
+            role="tab"
+            data-stage="birth"
+            onclick="selectStage('birth')"
+            class="stage-tab text-left p-4 sm:p-5 rounded-2xl border border-ivory/10 bg-charcoal/70 hover:border-mutedGold/60 transition-all duration-300"
+          >
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-serif text-sm text-mutedGold tracking-widest">01</span>
+              <span class="stage-dot w-2 h-2 rounded-full bg-ivory/25"></span>
+            </div>
+            <h3 class="font-display text-xl text-ivory mb-0.5">เกิด</h3>
+            <p class="font-serif italic text-sm text-dust">Birth</p>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            data-stage="aging"
+            onclick="selectStage('aging')"
+            class="stage-tab text-left p-4 sm:p-5 rounded-2xl border border-ivory/10 bg-charcoal/70 hover:border-mutedGold/60 transition-all duration-300"
+          >
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-serif text-sm text-mutedGold tracking-widest">02</span>
+              <span class="stage-dot w-2 h-2 rounded-full bg-ivory/25"></span>
+            </div>
+            <h3 class="font-display text-xl text-ivory mb-0.5">แก่</h3>
+            <p class="font-serif italic text-sm text-dust">Aging</p>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            data-stage="illness"
+            onclick="selectStage('illness')"
+            class="stage-tab text-left p-4 sm:p-5 rounded-2xl border border-ivory/10 bg-charcoal/70 hover:border-mutedGold/60 transition-all duration-300"
+          >
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-serif text-sm text-mutedGold tracking-widest">03</span>
+              <span class="stage-dot w-2 h-2 rounded-full bg-ivory/25"></span>
+            </div>
+            <h3 class="font-display text-xl text-ivory mb-0.5">เจ็บ</h3>
+            <p class="font-serif italic text-sm text-dust">Illness / Vulnerability</p>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            data-stage="death"
+            onclick="selectStage('death')"
+            class="stage-tab text-left p-4 sm:p-5 rounded-2xl border border-ivory/10 bg-charcoal/70 hover:border-mutedGold/60 transition-all duration-300"
+          >
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-serif text-sm text-mutedGold tracking-widest">04</span>
+              <span class="stage-dot w-2 h-2 rounded-full bg-ivory/25"></span>
+            </div>
+            <h3 class="font-display text-xl text-ivory mb-0.5">ตาย</h3>
+            <p class="font-serif italic text-sm text-dust">Death / Stillness</p>
+          </button>
+        </div>
+
+        <!-- Stage Detail Display Box -->
+        <div
+          id="stage-card"
+          class="rounded-3xl border border-ivory/15 bg-charcoal/85 backdrop-blur-md p-6 sm:p-10 md:p-12 transition-all duration-500"
+        >
+          <div id="stage-content" class="fade-panel grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <!-- Left: Title, Description, Notes -->
+            <div class="lg:col-span-7 space-y-6">
+              <div>
+                <p id="stage-en" class="font-serif italic text-xl tracking-widest mb-1"></p>
+                <h3 id="stage-title" class="font-display text-3xl sm:text-4xl text-ivory mb-3"></h3>
+                <p id="stage-desc" class="text-sm sm:text-base text-ivory/75 leading-relaxed font-light"></p>
+              </div>
+
+              <!-- Olfactory Pyramid -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="p-4 rounded-2xl bg-obsidian/70 border border-ivory/10">
+                  <p class="font-serif text-xs uppercase tracking-[0.2em] text-dust mb-1">Top Note</p>
+                  <p id="stage-top" class="text-sm text-ivory font-medium"></p>
+                </div>
+                <div class="p-4 rounded-2xl bg-obsidian/70 border border-ivory/10">
+                  <p class="font-serif text-xs uppercase tracking-[0.2em] text-dust mb-1">Heart Note</p>
+                  <p id="stage-heart" class="text-sm text-ivory font-medium"></p>
+                </div>
+                <div class="p-4 rounded-2xl bg-obsidian/70 border border-ivory/10">
+                  <p class="font-serif text-xs uppercase tracking-[0.2em] text-dust mb-1">Base Note</p>
+                  <p id="stage-base" class="text-sm text-ivory font-medium"></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Atmosphere & Reflective Question -->
+            <div class="lg:col-span-5 flex flex-col gap-4">
+              <div class="p-5 rounded-2xl bg-obsidian/65 border border-ivory/10 space-y-4">
+                <div class="flex items-start gap-3">
+                  <span id="stage-light-badge" class="mt-1 w-2.5 h-2.5 rounded-full shrink-0"></span>
+                  <div>
+                    <p class="text-xs text-dust uppercase tracking-wider font-serif mb-0.5">Atmosphere &amp; Lighting</p>
+                    <p id="stage-light" class="text-sm text-ivory/85 font-light"></p>
+                  </div>
+                </div>
+                <div class="h-px bg-ivory/10"></div>
+                <div class="flex items-start gap-3">
+                  <span class="mt-1 w-2.5 h-2.5 rounded-full shrink-0 bg-ivory/40"></span>
+                  <div>
+                    <p class="text-xs text-dust uppercase tracking-wider font-serif mb-0.5">Soundscape</p>
+                    <p id="stage-sound" class="text-sm text-ivory/85 font-light"></p>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                id="stage-question-box"
+                class="p-6 rounded-2xl border transition-colors duration-500"
+              >
+                <p class="font-serif italic text-xs tracking-[0.2em] uppercase text-ivory/60 mb-2">
+                  คำถามสะท้อนใจประจำห้อง
+                </p>
+                <p id="stage-question" class="font-display text-lg sm:text-xl leading-snug text-ivory font-light"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. INTERACTIVE SCENT LAB -->
+    <section id="scent-lab" class="relative py-24 px-5 sm:px-8 border-t border-ivory/10 bg-charcoal/30">
+      <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <div class="text-center max-w-2xl mx-auto mb-14">
+          <p class="font-serif italic text-mutedGold text-lg tracking-[0.18em] mb-2">
+            Chapter II · Interactive Scent Lab
+          </p>
+          <h2 class="font-display text-3xl sm:text-4xl font-normal text-ivory mb-4">
+            ปรุงกลิ่นจากช่วงชีวิตที่คุณโหยหา
+          </h2>
+          <p class="text-sm sm:text-base text-ivory/65 font-light">
+            เลือกโน้ตกลิ่นทั้ง 3 ระดับที่แทนความทรงจำหรือความรู้สึกที่คุณอยากเก็บไว้ แล้วปรับความเข้มของสูตรเฉพาะคุณ
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <!-- Left Controls -->
+          <div class="lg:col-span-7 space-y-8">
+            <!-- Top Note -->
+            <div>
+              <div class="flex items-baseline justify-between mb-3">
+                <h3 class="font-display text-lg text-ivory">
+                  1. Top Note <span class="font-serif italic text-mutedGold text-base ml-1">กลิ่นแรกสัมผัส</span>
+                </h3>
+                <span class="text-xs text-dust">เลือก 1 กลิ่น</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="top-notes-grid"></div>
+            </div>
+
+            <!-- Heart Note -->
+            <div>
+              <div class="flex items-baseline justify-between mb-3">
+                <h3 class="font-display text-lg text-ivory">
+                  2. Heart Note <span class="font-serif italic text-mutedGold text-base ml-1">กลิ่นหัวใจของความทรงจำ</span>
+                </h3>
+                <span class="text-xs text-dust">เลือก 1 กลิ่น</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="heart-notes-grid"></div>
+            </div>
+
+            <!-- Base Note -->
+            <div>
+              <div class="flex items-baseline justify-between mb-3">
+                <h3 class="font-display text-lg text-ivory">
+                  3. Base Note <span class="font-serif italic text-mutedGold text-base ml-1">กลิ่นทิ้งท้ายที่ยั่งยืน</span>
+                </h3>
+                <span class="text-xs text-dust">เลือก 1 กลิ่น</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="base-notes-grid"></div>
+            </div>
+
+            <!-- Intensity Slider -->
+            <div class="p-6 rounded-2xl bg-charcoal/80 border border-ivory/10">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h4 class="font-display text-base text-ivory">ระดับความเข้มของกลิ่น (Concentration)</h4>
+                  <p class="text-xs text-dust">ปรับสมดุลระหว่างความบางเบาและความลึกซึ้งของกลิ่น</p>
+                </div>
+                <span id="intensity-label" class="font-serif text-lg text-mutedGold">Eau de Parfum · 18%</span>
+              </div>
+              <input
+                type="range"
+                id="intensity-slider"
+                class="scent-slider"
+                min="1"
+                max="3"
+                step="1"
+                value="2"
+                oninput="updateIntensityLabel()"
+              />
+              <div class="flex justify-between text-[11px] text-dust mt-3 font-serif tracking-wide">
+                <span>บางเบา (Mist 10%)</span>
+                <span>สมดุล (EDP 18%)</span>
+                <span>ลุ่มลึก (Extrait 25%)</span>
+              </div>
+            </div>
+
+            <!-- Analyze Button -->
+            <button
+              type="button"
+              onclick="analyzeScent()"
+              class="w-full py-4 rounded-full bg-mutedGold text-obsidian font-display font-medium text-base tracking-wide hover:bg-ivory transition-all duration-300 shadow-lg shadow-mutedGold/15"
+            >
+              วิเคราะห์กลิ่นของฉัน
+            </button>
+          </div>
+
+          <!-- Right Result Card -->
+          <div class="lg:col-span-5 lg:sticky lg:top-24">
+            <div
+              id="scent-result-card"
+              class="rounded-3xl border border-mutedGold/30 bg-obsidian/90 p-6 sm:p-8 shadow-2xl shadow-black/50"
+            >
+              <div class="flex items-center justify-between pb-4 border-b border-ivory/10 mb-6">
+                <span class="font-serif italic text-mutedGold tracking-widest text-sm">Personal Formula</span>
+                <span id="result-badge" class="text-[11px] px-3 py-1 rounded-full bg-ivory/10 text-ivory/75">
+                  รอการวิเคราะห์
+                </span>
+              </div>
+
+              <!-- Placeholder Before Analyze -->
+              <div id="result-placeholder" class="py-12 text-center space-y-3">
+                <div class="w-12 h-12 mx-auto rounded-full border border-mutedGold/30 flex items-center justify-center text-mutedGold/80 font-serif italic text-xl">
+                  S
+                </div>
+                <p class="font-display text-ivory/85 text-base">สูตรกลิ่นเฉพาะตัวของคุณ</p>
+                <p class="text-xs sm:text-sm text-dust max-w-xs mx-auto font-light leading-relaxed">
+                  เลือกโน้ตกลิ่นทั้ง 3 ระดับด้านซ้าย แล้วกด “วิเคราะห์กลิ่นของฉัน” เพื่อดูชื่อกลิ่นและข้อความสะท้อนใจ
+                </p>
+              </div>
+
+              <!-- Dynamic Result Content -->
+              <div id="result-output" class="hidden space-y-6 fade-panel">
+                <div>
+                  <p class="text-xs text-dust uppercase tracking-[0.2em] font-serif mb-1">Your Scent Name</p>
+                  <h3 id="res-name" class="font-serif italic text-3xl text-mutedGold mb-1"></h3>
+                  <p id="res-name-th" class="font-display text-sm text-ivory/80"></p>
+                </div>
+
+                <!-- Formula Summary -->
+                <div class="p-4 rounded-2xl bg-charcoal/80 border border-ivory/10 space-y-2.5 text-sm">
+                  <div class="flex justify-between gap-4">
+                    <span class="text-dust font-serif">Top</span>
+                    <span id="res-top" class="text-ivory text-right"></span>
+                  </div>
+                  <div class="flex justify-between gap-4">
+                    <span class="text-dust font-serif">Heart</span>
+                    <span id="res-heart" class="text-ivory text-right"></span>
+                  </div>
+                  <div class="flex justify-between gap-4">
+                    <span class="text-dust font-serif">Base</span>
+                    <span id="res-base" class="text-ivory text-right"></span>
+                  </div>
+                  <div class="h-px bg-ivory/10 my-1"></div>
+                  <div class="flex justify-between gap-4">
+                    <span class="text-dust font-serif">Intensity</span>
+                    <span id="res-intensity" class="text-mutedGold text-right"></span>
+                  </div>
+                </div>
+
+                <!-- Reflection -->
+                <div class="p-4 rounded-2xl border border-mutedGold/25 bg-mutedGold/5">
+                  <p class="text-[11px] font-serif tracking-[0.18em] uppercase text-mutedGold mb-1.5">
+                    ข้อความสะท้อนใจ
+                  </p>
+                  <p id="res-reflection" class="text-sm text-ivory/90 leading-relaxed font-light"></p>
+                </div>
+
+                <!-- Bottle Options -->
+                <div class="space-y-2.5">
+                  <p class="text-xs text-dust font-serif uppercase tracking-[0.18em]">เลือกขนาดขวดสำหรับรับกลับบ้าน</p>
+                  <div class="grid grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      id="bottle-free"
+                      onclick="selectBottle('free')"
+                      class="p-3 rounded-xl border border-mutedGold bg-mutedGold/10 text-left transition-all"
+                    >
+                      <p class="text-xs font-medium text-ivory">ขวดทดลอง 2ml</p>
+                      <p class="text-[11px] text-mutedGold mt-0.5">ฟรีภายในงาน</p>
+                    </button>
+                    <button
+                      type="button"
+                      id="bottle-30ml"
+                      onclick="selectBottle('30ml')"
+                      class="p-3 rounded-xl border border-ivory/15 bg-charcoal/50 text-left hover:border-mutedGold/50 transition-all"
+                    >
+                      <p class="text-xs font-medium text-ivory">อัปเกรดขวด 30ml</p>
+                      <p class="text-[11px] text-dust mt-0.5">เป็นที่ระลึก · 1,290 ฿</p>
+                    </button>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onclick="openModal('save')"
+                  class="w-full py-3 rounded-full border border-mutedGold/60 text-mutedGold text-sm font-display hover:bg-mutedGold hover:text-obsidian transition-all duration-300"
+                >
+                  บันทึกสูตรกลิ่น / จองรับในงาน
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 4. FOOTER -->
+  <footer id="visit" class="border-t border-ivory/10 bg-obsidian py-16 px-5 sm:px-8">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-10 pb-12 border-b border-ivory/10">
+      <div>
+        <p class="font-serif italic text-xl text-mutedGold mb-1">The Cycle of Scent</p>
+        <p class="font-display text-sm text-ivory/80 mb-3">นิทรรศการประสาทสัมผัสทางกลิ่น “เกิด แก่ เจ็บ ตาย”</p>
+        <p class="text-xs text-dust leading-relaxed font-light">
+          พื้นที่ศิลปะเชิงประสบการณ์ที่ชวนให้ทุกคนหยุดพัก หายใจเข้าลึกๆ
+          และกลับมาสำรวจความหมายของชีวิตในปัจจุบันผ่านความทรงจำทางกลิ่น
+        </p>
+      </div>
+
+      <div>
+        <p class="font-serif text-xs uppercase tracking-[0.2em] text-mutedGold mb-3">สถานที่จัดแสดง (จำลอง)</p>
+        <p class="text-sm text-ivory/85 font-light leading-relaxed">
+          The Quiet Hall · บางแสน<br />
+          ถนนบางแสนสาย 1 ต.แสนสุข อ.เมืองชลบุรี<br />
+          จ.ชลบุรี 20130
+        </p>
+        <p class="text-xs text-dust mt-3">เปิดให้เข้าชมทุกวันอังคาร – อาทิตย์ · 11:00 – 20:00 น.</p>
+      </div>
+
+      <div class="flex flex-col justify-between gap-4">
+        <div>
+          <p class="font-serif text-xs uppercase tracking-[0.2em] text-mutedGold mb-3">สำรองรอบเข้าชม</p>
+          <p class="text-xs text-dust font-light mb-4">
+            จำกัดจำนวนผู้เข้าชมรอบละ 20 ท่าน เพื่อรักษาบรรยากาศความเงียบสงบของนิทรรศการ
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onclick="openModal('booking')"
+              class="px-5 py-2.5 rounded-full bg-mutedGold text-obsidian text-xs font-medium hover:bg-ivory transition-colors"
+            >
+              จองรอบเข้าชม
+            </button>
+            <button
+              type="button"
+              onclick="openModal('save')"
+              class="px-5 py-2.5 rounded-full border border-ivory/20 text-ivory text-xs hover:border-mutedGold hover:text-mutedGold transition-colors"
+            >
+              บันทึกผลลัพธ์ Scent Lab
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto pt-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-dust">
+      <p>© 2026 The Cycle of Scent — Interactive Demo Prototype</p>
+      <p class="font-serif italic tracking-wider">“วันนี้เราใช้ชีวิตได้ดีแล้วหรือยัง”</p>
+    </div>
+  </footer>
+
+  <!-- MODAL (Mock Save / Booking without Backend) -->
+  <div
+    id="action-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+    onclick="handleModalBackdrop(event)"
+  >
+    <div class="w-full max-w-md rounded-3xl bg-charcoal border border-mutedGold/30 p-6 sm:p-8 shadow-2xl relative">
+      <button
+        type="button"
+        onclick="closeModal()"
+        aria-label="ปิดหน้าต่าง"
+        class="absolute top-5 right-5 w-8 h-8 rounded-full border border-ivory/15 text-ivory/60 hover:text-ivory hover:border-mutedGold flex items-center justify-center transition-colors"
+      >
+        ✕
+      </button>
+
+      <p id="modal-eyebrow" class="font-serif italic text-mutedGold text-sm tracking-widest mb-1"></p>
+      <h3 id="modal-title" class="font-display text-2xl text-ivory mb-2"></h3>
+      <p id="modal-desc" class="text-xs sm:text-sm text-ivory/70 font-light leading-relaxed mb-6"></p>
+
+      <div id="modal-summary-box" class="hidden mb-5 p-4 rounded-2xl bg-obsidian/70 border border-ivory/10 text-xs space-y-1.5 text-ivory/85"></div>
+
+      <form id="modal-form" onsubmit="submitModalForm(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs text-dust mb-1.5">ชื่อ – นามสกุล หรือชื่อเล่น</label>
+          <input
+            type="text"
+            required
+            placeholder="เช่น นนท์ / คุณเอ"
+            class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-ivory/15 text-sm text-ivory placeholder:text-ivory/30 focus:outline-none focus:border-mutedGold"
+          />
+        </div>
+        <div>
+          <label class="block text-xs text-dust mb-1.5">อีเมลสำหรับรับบัตรหรือสูตรกลิ่น</label>
+          <input
+            type="email"
+            required
+            placeholder="example@email.com"
+            class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-ivory/15 text-sm text-ivory placeholder:text-ivory/30 focus:outline-none focus:border-mutedGold"
+          />
+        </div>
+        <div id="modal-slot-group">
+          <label class="block text-xs text-dust mb-1.5">รอบเวลาเข้าชม</label>
+          <select class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-ivory/15 text-sm text-ivory focus:outline-none focus:border-mutedGold">
+            <option>รอบ 11:30 น. (Morning Stillness)</option>
+            <option>รอบ 14:00 น. (Afternoon Memory)</option>
+            <option>รอบ 16:30 น. (Golden Dusk)</option>
+            <option>รอบ 18:30 น. (Evening Reflection)</option>
+          </select>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full py-3 rounded-full bg-mutedGold text-obsidian font-display font-medium text-sm hover:bg-ivory transition-colors mt-2"
+        >
+          ยืนยันข้อมูล (จำลอง)
+        </button>
+      </form>
+
+      <div id="modal-success" class="hidden py-6 text-center space-y-3">
+        <div class="w-12 h-12 mx-auto rounded-full bg-mutedGold/15 border border-mutedGold text-mutedGold flex items-center justify-center text-xl">
+          ✓
+        </div>
+        <h4 class="font-display text-lg text-ivory">บันทึกข้อมูลเรียบร้อยแล้ว</h4>
+        <p class="text-xs text-dust font-light leading-relaxed">
+          นี่คือหน้าเว็บเดโม (ไม่มีการส่งข้อมูลไปยังเซิร์ฟเวอร์จริง) คุณสามารถนำโค้ดนี้ไปเชื่อมต่อกับระบบจองจริงในขั้นตอนถัดไปได้ทันที
+        </p>
+        <button
+          type="button"
+          onclick="closeModal()"
+          class="mt-2 px-6 py-2 rounded-full border border-mutedGold/50 text-xs text-mutedGold hover:bg-mutedGold hover:text-obsidian transition-colors"
+        >
+          กลับสู่หน้าเว็บ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* -----------------------------
+       1. Life-Cycle Timeline Data
+    ------------------------------ */
+    const STAGES = {
+      birth: {
+        en: '01 · Birth',
+        title: 'เกิด — เช้าแรกของการมีชีวิต',
+        desc: 'ช่วงเวลาที่โลกยังเต็มไปด้วยความนุ่มนวลและไร้เดียงสา กลิ่นแป้งเด็ก ผ้าสะอาดตากแดดอุ่น และสัมผัสแรกที่ทำให้เรารู้สึกปลอดภัย',
+        top: 'แป้งเด็ก & ดอกฝ้ายขาว',
+        heart: 'ผ้าสะอาดตากแดด',
+        base: 'มักส์นุ่ม & วนิลลาจางๆ',
+        light: 'แสงสีขาวนวลปนทองอ่อน อบอุ่นเหมือนแดดยามเช้า 07:00 น.',
+        sound: 'เสียงลมหายใจสม่ำเสมอ ผสมเสียงผืนผ้าปลิวเบาๆ',
+        question: '“ความสุขง่ายๆ แบบในวัยเด็กที่เรามักหลงลืมไป… ตอนนี้มันยังอยู่ตรงไหน?”',
+        accent: '#e6cfa8',
+        orbColor: 'rgba(230, 207, 168, 0.75)',
+      },
+      aging: {
+        en: '02 · Aging',
+        title: 'แก่ — ร่องรอยของเวลาและความฝัน',
+        desc: 'วัยเรียนและวัยทำงานที่ค่อยๆ สะสมเรื่องราว ความฝันที่เปลี่ยนรูปตามกาลเวลา ถูกบันทึกไว้ในกลิ่นกระดาษเก่าและไม้หอมที่สุขุมขึ้น',
+        top: 'ชาดำอบควัน & เปลือกส้มแห้ง',
+        heart: 'กระดาษหนังสือเก่า',
+        base: 'ไม้จันทน์ & ซีดาร์วูด',
+        light: 'แสงสีอำพันหม่น ทอดเงายาวเหมือนช่วงบ่ายคล้อยในห้องสมุด',
+        sound: 'เสียงพลิกหน้ากระดาษ และเข็มนาฬิกาเดินช้าๆ',
+        question: '“สิ่งที่เราเคยฝันอยากเป็นในวันนั้น กับตัวตนในวันนี้… เราภูมิใจกับมันหรือยัง?”',
+        accent: '#c98e54',
+        orbColor: 'rgba(201, 142, 84, 0.75)',
+      },
+      illness: {
+        en: '03 · Illness / Vulnerability',
+        title: 'เจ็บ — เมื่อความเปราะบางเตือนให้หยุดพัก',
+        desc: 'ช่วงเวลาที่ร่างกายและจิตใจส่งสัญญาณให้ชะลอจังหวะ กลิ่นยาสมุนไพรและไอเย็นของโลหะสะท้อนความเงียบงันของการได้อยู่กับตัวเองจริงๆ',
+        top: 'ยูคาลิปตัส & โลหะเย็น',
+        heart: 'ยาสมุนไพร & พิมเสนจางๆ',
+        base: 'มอสส์ชื้น & กำยานอ่อน',
+        light: 'แสงสีฟ้าหม่น–เงินเยือกเย็น ชวนให้ตั้งสติและหายใจลึกขึ้น',
+        sound: 'เสียงหยดน้ำกระทบพื้น และความเงียบที่แทรกด้วยเสียงหัวใจเต้น',
+        question: '“ครั้งสุดท้ายที่เราใจดีและอนุญาตให้ตัวเองได้พักจริงๆ คือเมื่อไหร่?”',
+        accent: '#7d9ba8',
+        orbColor: 'rgba(125, 155, 168, 0.7)',
+      },
+      death: {
+        en: '04 · Death / Stillness',
+        title: 'ตาย — ความเงียบสงบเพื่อให้หันกลับมามองปัจจุบัน',
+        desc: 'ไม่ใช่จุดจบที่น่าหวาดกลัว แต่เป็นความนิ่งสงบที่ทำให้เราตระหนักถึงคุณค่าของลมหายใจในวินาทีนี้ ผ่านกลิ่นดินหลังฝนและควันธูปจางๆ',
+        top: 'ละอองฝนแรก (Petrichor)',
+        heart: 'ควันธูปจางๆ & ดอกพุดแห้ง',
+        base: 'ดินหลังฝน & ไม้กฤษณา',
+        light: 'ความมืดสลัวที่มีลำแสงสีทองจางๆ ส่องลงมาเพียงจุดเดียว',
+        sound: 'เสียงฝนซาไกลๆ สลับกับความเงียบสงบสมบูรณ์แบบ',
+        question: '“หากวันนี้คือวันสุดท้ายที่ยังมีเวลา… เราอยากใช้ชีวิตที่เหลือเพื่ออะไร?”',
+        accent: '#a89f91',
+        orbColor: 'rgba(168, 159, 145, 0.65)',
+      },
+    };
+
+    function selectStage(key) {
+      const data = STAGES[key];
+      if (!data) return;
+
+      // Update Tabs Active State
+      document.querySelectorAll('.stage-tab').forEach((tab) => {
+        const isActive = tab.dataset.stage === key;
+        tab.classList.toggle('border-mutedGold', isActive);
+        tab.classList.toggle('bg-ivory/5', isActive);
+        tab.classList.toggle('border-ivory/10', !isActive);
+
+        const dot = tab.querySelector('.stage-dot');
+        if (dot) {
+          dot.style.backgroundColor = isActive ? data.accent : 'rgba(243, 239, 230, 0.25)';
+          dot.style.boxShadow = isActive ? `0 0 10px ${data.accent}` : 'none';
+        }
+      });
+
+      const content = document.getElementById('stage-content');
+      content.classList.add('is-hidden');
+
+      setTimeout(() => {
+        document.getElementById('stage-en').textContent = data.en;
+        document.getElementById('stage-en').style.color = data.accent;
+        document.getElementById('stage-title').textContent = data.title;
+        document.getElementById('stage-desc').textContent = data.desc;
+        document.getElementById('stage-top').textContent = data.top;
+        document.getElementById('stage-heart').textContent = data.heart;
+        document.getElementById('stage-base').textContent = data.base;
+        document.getElementById('stage-light').textContent = data.light;
+        document.getElementById('stage-sound').textContent = data.sound;
+        document.getElementById('stage-question').textContent = data.question;
+
+        const badge = document.getElementById('stage-light-badge');
+        badge.style.backgroundColor = data.accent;
+        badge.style.boxShadow = `0 0 12px ${data.accent}`;
+
+        const qBox = document.getElementById('stage-question-box');
+        qBox.style.borderColor = `${data.accent}55`;
+        qBox.style.backgroundColor = `${data.accent}12`;
+
+        const card = document.getElementById('stage-card');
+        card.style.borderColor = `${data.accent}45`;
+
+        const orb = document.getElementById('timeline-orb');
+        orb.style.background = `radial-gradient(circle, ${data.orbColor} 0%, rgba(14,14,14,0) 70%)`;
+
+        content.classList.remove('is-hidden');
+      }, 220);
+    }
+
+    /* -----------------------------
+       2. Interactive Scent Lab
+    ------------------------------ */
+    const SCENT_NOTES = {
+      top: [
+        { id: 'powder', label: 'แป้งเด็ก & ผ้าสะอาด', en: 'White Linen', stage: 'birth', hint: 'อบอุ่น บริสุทธิ์' },
+        { id: 'tea', label: 'ชาดำอบควัน', en: 'Smoked Black Tea', stage: 'aging', hint: 'สุขุม ครุ่นคิด' },
+        { id: 'eucalyptus', label: 'ยูคาลิปตัสเย็น', en: 'Cold Eucalyptus', stage: 'illness', hint: 'โปร่งโล่ง มีสติ' },
+        { id: 'rain', label: 'ละอองฝนแรก', en: 'First Petrichor', stage: 'death', hint: 'สงบ ปล่อยวาง' },
+      ],
+      heart: [
+        { id: 'cotton', label: 'ดอกฝ้ายตากแดด', en: 'Sunlit Cotton', stage: 'birth', hint: 'ปลอดภัย อ่อนโยน' },
+        { id: 'paper', label: 'กระดาษหนังสือเก่า', en: 'Vintage Paper', stage: 'aging', hint: 'ความทรงจำ เติบโต' },
+        { id: 'herbal', label: 'สมุนไพร & พิมเสน', en: 'Calm Camphor', stage: 'illness', hint: 'เยียวยา หยุดพัก' },
+        { id: 'incense', label: 'ควันธูปจางๆ', en: 'Soft Incense', stage: 'death', hint: 'นิ่งสงบ ลึกซึ้ง' },
+      ],
+      base: [
+        { id: 'musk', label: 'มักส์นุ่มละมุน', en: 'Skin Musk', stage: 'birth', hint: 'อ้อมกอด คุ้นเคย' },
+        { id: 'sandalwood', label: 'ไม้จันทน์หอม', en: 'Aged Sandalwood', stage: 'aging', hint: 'มั่นคง งดงามตามวัย' },
+        { id: 'moss', label: 'มอสส์ & โลหะเย็น', en: 'Cool Moss', stage: 'illness', hint: 'เปราะบาง ถ่อมตน' },
+        { id: 'earth', label: 'ดินหลังฝน & กฤษณา', en: 'Wet Earth & Oud', stage: 'death', hint: 'ปัจจุบัน นิรันดร์' },
+      ],
+    };
+
+    const STAGE_REFLECTIONS = {
+      birth: {
+        nameEn: 'First Light Lullaby',
+        nameTh: 'เสียงกล่อมแห่งเช้าแรก',
+        text: 'คุณกำลังโหยหาความอบอุ่น ความเรียบง่าย และความรู้สึกปลอดภัยเหมือนในช่วงเริ่มต้นของชีวิต ลองมอบพื้นที่อ่อนโยนให้ตัวเองได้กลับมาสบายใจอีกครั้ง',
+      },
+      aging: {
+        nameEn: 'Amber Library',
+        nameTh: 'ห้องสมุดสีอำพัน',
+        text: 'คุณกำลังผูกพันกับร่องรอยของเวลาและความทรงจำที่ผ่านมา กลิ่นนี้สะท้อนว่าคุณเป็นคนให้คุณค่ากับการเติบโตและเรื่องราวที่หล่อหลอมคุณจนถึงวันนี้',
+      },
+      illness: {
+        nameEn: 'Stillness & Remedy',
+        nameTh: 'ความนิ่งและการเยียวยา',
+        text: 'หัวใจของคุณอาจกำลังส่งสัญญาณว่าถึงเวลาต้องพักหายใจ กลิ่นนี้ชวนให้คุณชะลอจังหวะลง โอบรับความเปราะบาง และดูแลใจตัวเองอย่างอ่อนโยน',
+      },
+      death: {
+        nameEn: 'Quiet Horizon',
+        nameTh: 'เส้นขอบฟ้าอันเงียบสงบ',
+        text: 'คุณกำลังมองหาความสงบและการปล่อยวางอย่างแท้จริง กลิ่นนี้ย้ำเตือนอย่างนุ่มนวลว่าความงดงามที่สุดของชีวิตคือการได้อยู่กับปัจจุบันตรงหน้า',
+      },
+    };
+
+    let selectedNotes = {
+      top: SCENT_NOTES.top[0],
+      heart: SCENT_NOTES.heart[1],
+      base: SCENT_NOTES.base[3],
+    };
+    let selectedBottle = 'free';
+
+    function renderScentGrids() {
+      ['top', 'heart', 'base'].forEach((level) => {
+        const container = document.getElementById(`${level}-notes-grid`);
+        container.innerHTML = '';
+
+        SCENT_NOTES[level].forEach((note) => {
+          const isSelected = selectedNotes[level].id === note.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `note-option text-left p-4 rounded-2xl border ${
+            isSelected ? 'active' : 'border-ivory/10 bg-charcoal/60 hover:border-mutedGold/40'
+          }`;
+          btn.onclick = () => {
+            selectedNotes[level] = note;
+            renderScentGrids();
+          };
+          btn.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="font-display text-sm text-ivory">${note.label}</p>
+                <p class="font-serif italic text-xs text-mutedGold/90">${note.en}</p>
+              </div>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-ivory/10 text-ivory/70 shrink-0">${note.hint}</span>
+            </div>
+          `;
+          container.appendChild(btn);
+        });
+      });
+    }
+
+    function getIntensityText() {
+      const val = document.getElementById('intensity-slider').value;
+      if (val === '1') return 'Body Mist · 10% (บางเบา)';
+      if (val === '3') return 'Extrait de Parfum · 25% (ลุ่มลึก)';
+      return 'Eau de Parfum · 18% (สมดุล)';
+    }
+
+    function updateIntensityLabel() {
+      document.getElementById('intensity-label').textContent = getIntensityText().split(' (')[0];
+    }
+
+    function analyzeScent() {
+      // Count dominant life-cycle stage
+      const counts = { birth: 0, aging: 0, illness: 0, death: 0 };
+      counts[selectedNotes.top.stage] += 1;
+      counts[selectedNotes.heart.stage] += 1;
+      counts[selectedNotes.base.stage] += 1;
+
+      const dominantStage = Object.keys(counts).reduce((a, b) => (counts[a] >= counts[b] ? a : b));
+      const reflection = STAGE_REFLECTIONS[dominantStage];
+
+      document.getElementById('res-name').textContent = reflection.nameEn;
+      document.getElementById('res-name-th').textContent = reflection.nameTh;
+      document.getElementById('res-top').textContent = selectedNotes.top.label;
+      document.getElementById('res-heart').textContent = selectedNotes.heart.label;
+      document.getElementById('res-base').textContent = selectedNotes.base.label;
+      document.getElementById('res-intensity').textContent = getIntensityText();
+      document.getElementById('res-reflection').textContent = reflection.text;
+
+      document.getElementById('result-badge').textContent = 'วิเคราะห์เรียบร้อย';
+      document.getElementById('result-badge').className =
+        'text-[11px] px-3 py-1 rounded-full bg-mutedGold/20 text-mutedGold border border-mutedGold/30';
+
+      document.getElementById('result-placeholder').classList.add('hidden');
+      const output = document.getElementById('result-output');
+      output.classList.remove('hidden');
+      output.classList.remove('is-hidden');
+    }
+
+    function selectBottle(type) {
+      selectedBottle = type;
+      const freeBtn = document.getElementById('bottle-free');
+      const bigBtn = document.getElementById('bottle-30ml');
+
+      if (type === 'free') {
+        freeBtn.className = 'p-3 rounded-xl border border-mutedGold bg-mutedGold/10 text-left transition-all';
+        bigBtn.className = 'p-3 rounded-xl border border-ivory/15 bg-charcoal/50 text-left hover:border-mutedGold/50 transition-all';
+      } else {
+        bigBtn.className = 'p-3 rounded-xl border border-mutedGold bg-mutedGold/10 text-left transition-all';
+        freeBtn.className = 'p-3 rounded-xl border border-ivory/15 bg-charcoal/50 text-left hover:border-mutedGold/50 transition-all';
+      }
+    }
+
+    /* -----------------------------
+       3. Modal Logic (Mock Backend)
+    ------------------------------ */
+    function openModal(mode) {
+      const modal = document.getElementById('action-modal');
+      const form = document.getElementById('modal-form');
+      const success = document.getElementById('modal-success');
+      const summary = document.getElementById('modal-summary-box');
+      const slotGroup = document.getElementById('modal-slot-group');
+
+      form.classList.remove('hidden');
+      success.classList.add('hidden');
+
+      if (mode === 'save') {
+        document.getElementById('modal-eyebrow').textContent = 'Save Your Formula';
+        document.getElementById('modal-title').textContent = 'บันทึกสูตรกลิ่นเฉพาะตัว';
+        document.getElementById('modal-desc').textContent =
+          'กรอกข้อมูลเพื่อจำลองการบันทึกสูตรน้ำหอมของคุณและเลือกรับขวดภายในงานนิทรรศการ';
+        slotGroup.classList.add('hidden');
+        summary.classList.remove('hidden');
+        summary.innerHTML = `
+          <p><span class="text-dust">Top:</span> ${selectedNotes.top.label}</p>
+          <p><span class="text-dust">Heart:</span> ${selectedNotes.heart.label}</p>
+          <p><span class="text-dust">Base:</span> ${selectedNotes.base.label}</p>
+          <p><span class="text-dust">ขนาดขวด:</span> ${selectedBottle === '30ml' ? 'อัปเกรดขวด 30ml (1,290 ฿)' : 'ขวดทดลอง 2ml (ฟรีในงาน)'}</p>
+        `;
+      } else {
+        document.getElementById('modal-eyebrow').textContent = 'Reserve a Session';
+        document.getElementById('modal-title').textContent = 'จองรอบเข้าชมนิทรรศการ';
+        document.getElementById('modal-desc').textContent =
+          'The Quiet Hall บางแสน ชลบุรี — จำกัดรอบละ 20 ท่านเพื่อบรรยากาศที่เงียบสงบ';
+        summary.classList.add('hidden');
+        slotGroup.classList.remove('hidden');
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('action-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleModalBackdrop(e) {
+      if (e.target.id === 'action-modal') closeModal();
+    }
+
+    function submitModalForm(e) {
+      e.preventDefault();
+      document.getElementById('modal-form').classList.add('hidden');
+      document.getElementById('modal-success').classList.remove('hidden');
+    }
+
+    /* Init on Load */
+    window.addEventListener('DOMContentLoaded', () => {
+      selectStage('birth');
+      renderScentGrids();
+      updateIntensityLabel();
+    });
+  </script>
+</body>
+</html>
